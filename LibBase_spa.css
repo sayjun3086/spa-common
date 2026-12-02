@@ -6,6 +6,7 @@
 /* 20261124 : 공용 리스트 상단 메타 바(.std-list-meta, .std-page-size, .std-count-text) 및 모바일 대응 스타일 추가 */
 /* 20261127 : 태블릿 구간(601px~1024px)에 공용 모달·페이징·메타 바·옵션 단독사용(.std-m-full) 스타일 추가 */
 /* 20261202 : 공용 테이블 소형 버튼(.btn-sm) 및 순서 변경/드래그앤드롭 UI(.std-ord-btn, .std-drag-handle, .std-dragging, .std-drag-over-top/bottom) 추가 (PC/태블릿/모바일 터치 대응) */
+/* 20261203 : 공용 복사/초기화 옵션 모달(.std-copy-content, .std-copy-group, .std-copy-grid-3, .std-copy-box, .std-copy-item, .std-copy-note, .std-copy-footer) 스타일 추가 (PC/태블릿/모바일 대응) */
 
 /* ------------[1. 프로그램 공통 부분 - 수정 금지]---------------------------------------------------------------------------------------------------------- */
 :root { 
@@ -325,6 +326,78 @@ body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color);
 }
 
 /*--------------------------------------------------------------------------------------------------*/
+/* ⭐️ [추가] 공용 복사/초기화 옵션 모달 내부 레이아웃 (.std-copy-*) */
+.std-copy-content {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.std-copy-group {
+  margin-bottom: 14px;
+}
+.std-copy-group:last-child {
+  margin-bottom: 0;
+}
+.std-copy-title {
+  display: block;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 6px;
+}
+.std-copy-group select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.std-copy-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.std-copy-box {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 10px 12px;
+  transition: opacity 0.2s;
+}
+.std-copy-box.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  background: #f1f3f5;
+}
+.std-copy-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.std-copy-item:last-child {
+  margin-bottom: 0;
+}
+.std-copy-item input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.std-copy-note {
+  font-size: 11px;
+  color: #666;
+  display: block;
+  margin-top: 2px;
+}
+.std-modal-footer.std-copy-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/*--------------------------------------------------------------------------------------------------*/
 /* ⭐️ [추가] 공용 게시판형 페이징 바 (.std-pagination, .std-page-btn) */
 .std-pagination {
   display: flex;
@@ -595,6 +668,14 @@ body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color);
       .std-ord-btn { width: 26px !important; height: 26px; line-height: 24px; font-size: 11px; }
       .std-drag-handle { padding: 4px 7px; font-size: 14px; }
 
+      /* ⭐️ [추가] 공용 복사/초기화 옵션 모달 모바일 대응 */
+      .std-copy-content { padding: 12px; font-size: 12px; }
+      .std-copy-group select { padding: 7px 8px; font-size: 12px; }
+      .std-copy-grid-3 { grid-template-columns: 1fr; gap: 6px; }
+      .std-copy-box { padding: 9px 10px; }
+      .std-copy-item { margin-bottom: 10px; }
+      .std-modal-footer.std-copy-footer button { flex: 1; }
+
 }      
 
 
@@ -693,6 +774,10 @@ body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color);
   /* ⭐️ [추가] 공용 순서 변경 및 드래그앤드롭 UI 태블릿 터치 대응 */
   .std-ord-btn { width: 26px !important; height: 26px; line-height: 24px; font-size: 11px; }
   .std-drag-handle { padding: 4px 7px; font-size: 13px; }
+
+  /* ⭐️ [추가] 공용 복사/초기화 옵션 모달 태블릿 대응 */
+  .std-copy-content { padding: 14px; font-size: 13px; }
+  .std-copy-grid-3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       
 }
 
