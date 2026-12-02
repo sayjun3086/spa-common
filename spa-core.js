@@ -3,6 +3,7 @@
 // =========================================================================
 // spa-core.js : 전 학교 공용 SPA 코어 스크립트 (메뉴바, 캐시, 라우터, 세션, PWA)
 // 20261126 : 개발자(Z) 학교 바로가기 1회용 토큰(jump_token) 자동 로그인 처리 추가
+// 20261202 : 로그인 세션 저장용 접속 기기명 판별(getClientDeviceInfo) 및 jump_token 기기정보 전달 추가
 // =========================================================================
 
 // =========================================================================
@@ -29,6 +30,45 @@ function getUrlToHexHash(url) {
   // 부호 없는 32비트 정수를 16진수로 변환하고 윈도우 이름용 접두어 부착
   return "win_" + (hash >>> 0).toString(16); 
 }
+
+// ⭐️ [추가] 20261202 : 로그인 세션 저장용 접속 기기명(컴퓨터/태블릿/핸드폰 + OS/브라우저) 및 User-Agent 추출
+window.getClientDeviceInfo = function() {
+  const ua = navigator.userAgent || "";
+  const lower = ua.toLowerCase();
+
+  // 1. 기기 유형 판별 (태블릿 / 핸드폰 / 컴퓨터)
+  const isIPad = /ipad/.test(lower) || (/macintosh/.test(lower) && navigator.maxTouchPoints > 1);
+  const isAndroidTablet = /android/.test(lower) && !/mobile/.test(lower);
+  const isTablet = isIPad || isAndroidTablet || /tablet|playbook|silk/.test(lower);
+  const isPhone = !isTablet && /iphone|ipod|android.*mobile|windows phone|blackberry/.test(lower);
+
+  const deviceType = isTablet ? "태블릿" : (isPhone ? "핸드폰" : "컴퓨터");
+
+  // 2. OS 판별
+  let os = "기타OS";
+  if (isIPad) os = "iPadOS";
+  else if (/iphone|ipod/.test(lower)) os = "iOS";
+  else if (/android/.test(lower)) os = "Android";
+  else if (/windows/.test(lower)) os = "Windows";
+  else if (/mac os x|macintosh/.test(lower)) os = "macOS";
+  else if (/linux/.test(lower)) os = "Linux";
+
+  // 3. 브라우저 판별
+  let browser = "기타";
+  if (/kakaotalk/.test(lower)) browser = "KakaoTalk";
+  else if (/naver/.test(lower)) browser = "Naver";
+  else if (/samsungbrowser/.test(lower)) browser = "Samsung";
+  else if (/whale/.test(lower)) browser = "Whale";
+  else if (/edg|edga|edgios/.test(lower)) browser = "Edge";
+  else if (/firefox|fxios/.test(lower)) browser = "Firefox";
+  else if (/chrome|crios/.test(lower)) browser = "Chrome";
+  else if (/safari/.test(lower)) browser = "Safari";
+
+  return {
+    deviceName: `${deviceType} (${os} / ${browser})`,
+    userAgent: ua
+  };
+};
 
 // =========================================================================
 // 메뉴바 만들기 공동함수
@@ -843,9 +883,16 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     try {
       if (typeof showOverlay === "function") showOverlay(true);
+      // ⭐️ [추가] 20261202 : 접속 기기명 및 User-Agent 정보 추출
+      const devInfo = (typeof window.getClientDeviceInfo === "function")
+        ? window.getClientDeviceInfo()
+        : { deviceName: "", userAgent: navigator.userAgent || "" };
+
       const jumpRes = await window.SUPA_DIRECT.rpc("rpc_schooljump_consume", {
         p_token: jumpToken,
-        p_school_code: APP_STATE.schoolCode || "OOO"
+        p_school_code: APP_STATE.schoolCode || "OOO",
+        p_device_name: devInfo.deviceName,
+        p_user_agent: devInfo.userAgent
       });
 
       if (jumpRes && jumpRes.result && jumpRes.return_data) {
@@ -1183,4 +1230,5 @@ function requestInstallModal() {
     showManualGuide(); 
   }
 }
+
 
