@@ -4,6 +4,7 @@
 // spa-core.js : 전 학교 공용 SPA 코어 스크립트 (메뉴바, 캐시, 라우터, 세션, PWA)
 // 20261126 : 개발자(Z) 학교 바로가기 1회용 토큰(jump_token) 자동 로그인 처리 추가
 // 20261202 : 로그인 세션 저장용 접속 기기명 판별(getClientDeviceInfo) 및 jump_token 기기정보 전달 추가
+// 20261212 : 새창 전체화면 모드(URL 파라미터 code, full=1) 진입 지원 추가
 // =========================================================================
 
 // =========================================================================
@@ -835,6 +836,8 @@ document.addEventListener("DOMContentLoaded", async function() {
     userLevel: "A",
     currentCode: CFG.portalCode || "",
     currentSubUrl: "",
+    // ⭐️ [추가] 20261212 : 새창 전체화면 모드 여부 상태값
+    isFullMode: false,
     // ⭐️ [추가] 게시판·문서함 용량/건수 제한 설정값 연동
     boardMaxFileMb: Number(CFG.boardMaxFileMb ?? 10),
     boardMaxPostCnt: Number(CFG.boardMaxPostCnt ?? 100),
@@ -865,6 +868,10 @@ document.addEventListener("DOMContentLoaded", async function() {
 
   // ⭐️ [추가] 개발자(Z) 학교 바로가기 1회용 토큰(jump_token) 감지 및 자동 로그인 처리
   const urlParams = new URLSearchParams(window.location.search);
+  // ⭐️ [추가] 20261212 : 새창 전체화면 모드(full=1) 및 초기 진입 메뉴코드(code) 파라미터 파싱
+  const initTargetCode = (urlParams.get("code") || "").trim();
+  const isFullMode = (urlParams.get("full") || "").trim() === "1";
+
   const jumpToken = (urlParams.get("jump_token") || "").trim();
   if (jumpToken) {
     // 주소창에서 jump_token 파라미터 즉시 제거 (보안 및 새로고침 시 재소비 방지)
@@ -963,13 +970,26 @@ document.addEventListener("DOMContentLoaded", async function() {
     } catch (e) {}
   }
 
+  // ⭐️ [추가] 20261212 : 로그인 상태에서 full=1 파라미터로 진입 시 새창 전체화면 모드 적용
+  if (APP_STATE.isLoggedIn && isFullMode) {
+    APP_STATE.isFullMode = true;
+    document.body.classList.add("spa-full-mode");
+  } else {
+    APP_STATE.isFullMode = false;
+    document.body.classList.remove("spa-full-mode");
+  }
+
   SPA_CACHE.syncData("GONGJI", function(data) {
     gongTable(data);
     const gongContainer = document.getElementById("gongContainer");
     if (gongContainer) gongContainer.style.display = "flex";
   });
 
-  navigateTo(APP_STATE.isLoggedIn ? APP_STATE.mainmenuCode : APP_STATE.portalCode);
+  // ⭐️ [수정] 20261212 : 로그인 상태에서 URL code 파라미터가 있으면 해당 모듈로 바로 진입 (새창 전체화면 지원)
+  const startCode = APP_STATE.isLoggedIn
+    ? (initTargetCode || APP_STATE.mainmenuCode)
+    : APP_STATE.portalCode;
+  navigateTo(startCode);
 });
 
 function gongTable(dataArray) {
@@ -1079,6 +1099,9 @@ window.forceClientLogout = function(msg) {
   APP_STATE.userHashId = APP_STATE.guestHashId;
   APP_STATE.userName = "";
   APP_STATE.userLevel = "A";
+  // ⭐️ [추가] 20261212 : 강제 로그아웃 시 전체화면 모드 해제
+  APP_STATE.isFullMode = false;
+  document.body.classList.remove("spa-full-mode");
   sessionStorage.removeItem("SPA_SESSION");
 
   const infoBar1 = document.getElementById("info-bar_1");
