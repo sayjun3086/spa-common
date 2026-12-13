@@ -6,6 +6,7 @@
 // 20261202 : 로그인 세션 저장용 접속 기기명 판별(getClientDeviceInfo) 및 jump_token 기기정보 전달 추가
 // 20261212 : 새창 전체화면 모드(URL 파라미터 code, full=1) 진입 지원 추가
 // 20261213 : 포털(로그인 전) 공지사항 팝업 자동 노출 및 오늘 하루 보지 않기 기능 추가
+// 20261214 : 클라이언트 로그인 세션 유지 시간 6시간 -> 10시간 연장
 // =========================================================================
 
 // =========================================================================
@@ -392,11 +393,14 @@ function FN_error_create(msg, schoolName) {
   `;
 }
 
+
 // ⭐️ [수정] 기존 문법 오류(let };)를 APP_STATE 전역 선언으로 복구
 let APP_STATE = {};
 let CFG = {};
 
-const CLIENT_SESSION_LIMIT_MS = 6 * 60 * 60 * 1000;
+// ⭐️ [수정] 20261214 : 로그인 세션 유지 시간 6시간 -> 10시간 연장
+const CLIENT_SESSION_LIMIT_MS = 10 * 60 * 60 * 1000;
+
 
 window.checkAndTouchClientSession = function() {
   if (!APP_STATE.isLoggedIn && !sessionStorage.getItem("SPA_SESSION")) return true;
