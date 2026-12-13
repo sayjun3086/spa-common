@@ -5,6 +5,7 @@
 // 20261126 : 개발자(Z) 학교 바로가기 1회용 토큰(jump_token) 자동 로그인 처리 추가
 // 20261202 : 로그인 세션 저장용 접속 기기명 판별(getClientDeviceInfo) 및 jump_token 기기정보 전달 추가
 // 20261212 : 새창 전체화면 모드(URL 파라미터 code, full=1) 진입 지원 추가
+// 20261213 : 포털(로그인 전) 공지사항 팝업 자동 노출 및 오늘 하루 보지 않기 기능 추가
 // =========================================================================
 
 // =========================================================================
@@ -62,7 +63,7 @@ window.getClientDeviceInfo = function() {
   else if (/whale/.test(lower)) browser = "Whale";
   else if (/edg|edga|edgios/.test(lower)) browser = "Edge";
   else if (/firefox|fxios/.test(lower)) browser = "Firefox";
-  else if (/chrome|crios/.test(lower)) browser = "Chrome";
+  else if (/chrome|crios|crmo/.test(lower)) browser = "Chrome";
   else if (/safari/.test(lower)) browser = "Safari";
 
   return {
@@ -983,6 +984,10 @@ document.addEventListener("DOMContentLoaded", async function() {
     gongTable(data);
     const gongContainer = document.getElementById("gongContainer");
     if (gongContainer) gongContainer.style.display = "flex";
+    // ⭐️ [추가] 20261213 : 포털(로그인 전) 진입 시 팝업 기간에 해당하는 공지사항 자동 팝업 노출
+    if (!APP_STATE.isLoggedIn && typeof checkAndShowPortalGongPopup === "function") {
+      checkAndShowPortalGongPopup(data);
+    }
   });
 
   // ⭐️ [수정] 20261212 : 로그인 상태에서 URL code 파라미터가 있으면 해당 모듈로 바로 진입 (새창 전체화면 지원)
@@ -1070,6 +1075,98 @@ function openGongModal(rowData) {
   messageArea.innerHTML = contentHtml;
   modal.style.display = "block"; 
   confirmBtn.onclick = () => { modal.style.display = "none"; };
+}
+
+// ⭐️ [추가] 20261213 : 포털(로그인 전) 공지사항 팝업 자동 노출 및 오늘 하루 보지 않기 처리
+let gongPopupShownThisLoad = false;
+
+function getKstTodayStr() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+  return kst.toISOString().split("T")[0];
+}
+
+function checkAndShowPortalGongPopup(dataArray) {
+  if (gongPopupShownThisLoad || APP_STATE.isLoggedIn) return;
+  if (dataArray && !Array.isArray(dataArray) && dataArray.data) dataArray = dataArray.data;
+  if (!dataArray || !Array.isArray(dataArray) || dataArray.length === 0) return;
+
+  const today = getKstTodayStr();
+  const hideKey = `SPA_GONG_POPUP_HIDE_${APP_STATE.schoolCode || "OOO"}`;
+  try {
+    if (localStorage.getItem(hideKey) === today) return;
+  } catch (e) {}
+
+  let startIndex = (dataArray[0] && (String(dataArray[0][2]).includes("긴급여부") || String(dataArray[0][3]).includes("제목"))) ? 1 : 0;
+  const popupRows = [];
+  for (let i = startIndex; i < dataArray.length; i++) {
+    const row = dataArray[i];
+    if (!row || row.length < 10) continue;
+    const isPopup = (row[7] === true || String(row[7]).toLowerCase() === "true");
+    const popF = row[8] ? String(row[8]).split("T")[0] : "";
+    const popT = row[9] ? String(row[9]).split("T")[0] : "";
+    if (isPopup && popF && popT && today >= popF && today <= popT) {
+      popupRows.push(row);
+    }
+  }
+
+  if (popupRows.length === 0) return;
+
+  const modal = document.getElementById("customErrorModal");
+  const messageArea = document.getElementById("errorMessage");
+  const confirmBtn = document.getElementById("modalConfirmBtn");
+  const cancelBtn = document.getElementById("modalCancelBtn");
+  if (!modal || !messageArea || !confirmBtn) return;
+
+  gongPopupShownThisLoad = true;
+
+  let cardsHtml = popupRows.map(row => {
+    const type = String(row[2] || "📢안내");
+    const isUrgent = type.includes("공지");
+    const title = escapeHtml(row[3] || "-");
+    const content = escapeHtml(row[4] || "-");
+    const dateF = row[5] ? String(row[5]).split("T")[0] : "";
+    const dateT = row[6] ? String(row[6]).split("T")[0] : "";
+    const dateRange = (dateF && dateT) ? `${dateF} ~ ${dateT}` : (dateF || dateT || "-");
+
+    return `
+      <div style="border: 1px solid #cbd5e1; border-left: 4px solid ${isUrgent ? "#dc2626" : "#0056b3"}; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #ffffff; text-align: left;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+          <strong style="font-size: 14px; color: ${isUrgent ? "#dc2626" : "#1e293b"};">[${escapeHtml(type)}] ${title}</strong>
+          <span style="font-size: 11px; color: #64748b;">${escapeHtml(dateRange)}</span>
+        </div>
+        <div style="font-size: 13px; color: #334155; white-space: pre-wrap; word-break: break-word; line-height: 1.55;">${content}</div>
+      </div>`;
+  }).join("");
+
+  messageArea.innerHTML = `
+    <div style="text-align: left; margin-bottom: 12px; border-bottom: 2px solid #0056b3; padding-bottom: 8px;">
+      <strong style="font-size: 17px; color: #1a202c;">🔔 주요 공지사항 안내 (${popupRows.length}건)</strong>
+    </div>
+    <div style="max-height: 52vh; overflow-y: auto; padding-right: 2px;">
+      ${cardsHtml}
+    </div>
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; text-align: left;">
+      <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #475569; cursor: pointer; user-select: none;">
+        <input type="checkbox" id="gongPopupHideTodayChk" style="width: auto; cursor: pointer;">
+        오늘 하루 보지 않기
+      </label>
+    </div>
+  `;
+
+  if (cancelBtn) cancelBtn.style.display = "none";
+  confirmBtn.style.display = "inline-block";
+  confirmBtn.innerText = "닫기";
+  modal.style.display = "block";
+
+  confirmBtn.onclick = function() {
+    const hideChk = document.getElementById("gongPopupHideTodayChk");
+    if (hideChk && hideChk.checked) {
+      try { localStorage.setItem(hideKey, today); } catch (e) {}
+    }
+    confirmBtn.innerText = "확인";
+    modal.style.display = "none";
+  };
 }
 
 let isForcingLogout = false;
