@@ -9,6 +9,7 @@
 /* 20261203 : 공용 복사/초기화 옵션 모달(.std-copy-content, .std-copy-group, .std-copy-grid-3, .std-copy-box, .std-copy-item, .std-copy-note, .std-copy-footer) 스타일 추가 (PC/태블릿/모바일 대응) */
 /* 20261209 : 공용 리스트 정렬 컨트롤(.std-meta-controls, .std-sort-group, .std-sort-dir-btn) 스타일 추가 (PC/태블릿/모바일 대응) */
 /* 20261212 : 공용 새창 전체화면 모드(.spa-full-mode) 스타일 추가 (PC/태블릿/모바일 대응) */
+/* 20261214 : 공용 탭 네비게이션(.std-tab-bar, .std-tab-btn) 스타일 추가 (PC/태블릿/모바일/인쇄 대응) */
 
 /* ------------[1. 프로그램 공통 부분 - 수정 금지]---------------------------------------------------------------------------------------------------------- */
 :root { 
@@ -643,6 +644,44 @@ body.spa-full-mode .main-wrapper {
   box-sizing: border-box;
 }
 
+/*--------------------------------------------------------------------------------------------------*/
+/* ⭐️ [추가] 20261214 : 공용 탭 네비게이션 (.std-tab-bar, .std-tab-btn) */
+.std-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 8px;
+}
+.std-tab-btn {
+  padding: 7px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  margin: 0;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.std-tab-btn:hover:not(.active):not(:disabled) {
+  background: #e2e8f0;
+}
+.std-tab-btn.active {
+  background: var(--biz-blue);
+  border-color: var(--biz-blue);
+  color: #fff;
+}
+.std-tab-btn:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+
 
 
 
@@ -768,6 +807,10 @@ body.spa-full-mode .main-wrapper {
       /* ⭐️ [추가] 20261212 : 공용 새창 전체화면 모드 모바일 대응 */
       body.spa-full-mode .main-wrapper { padding: 8px 10px !important; border-radius: 0 !important; }
 
+      /* ⭐️ [추가] 20261214 : 공용 탭 네비게이션 모바일 대응 (탭 개수 가변 자동 균등 분할) */
+      .std-tab-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+      .std-tab-btn { flex: 1 1 auto; padding: 8px 6px; font-size: 12px; text-align: center; }
+
 }      
 
 
@@ -879,7 +922,17 @@ body.spa-full-mode .main-wrapper {
 
   /* ⭐️ [추가] 20261212 : 공용 새창 전체화면 모드 태블릿 대응 */
   body.spa-full-mode .main-wrapper { padding: 10px 12px !important; border-radius: 0 !important; }
+
+  /* ⭐️ [추가] 20261214 : 공용 탭 네비게이션 태블릿 대응 */
+  .std-tab-bar { gap: 6px; }
+  .std-tab-btn { padding: 7px 12px; font-size: 12.5px; }
       
+}
+
+/*============================================================================================================================================================*/
+/* ⭐️ [추가] 20261214 : 인쇄 시 공용 탭 네비게이션 자동 숨김 */
+@media print {
+  .std-tab-bar { display: none !important; }
 }
 
 
