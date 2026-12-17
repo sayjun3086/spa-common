@@ -7,6 +7,7 @@
 // 20261212 : 새창 전체화면 모드(URL 파라미터 code, full=1) 진입 지원 추가
 // 20261213 : 포털(로그인 전) 공지사항 팝업 자동 노출 및 오늘 하루 보지 않기 기능 추가
 // 20261214 : 클라이언트 로그인 세션 유지 시간 6시간 -> 10시간 연장
+// 20261217 : 1차 대메뉴 단색 SVG 아이콘 자동 매칭(getTopMenuSvgIcon) 및 드롭다운 경계 너비 보정 추가
 // =========================================================================
 
 // =========================================================================
@@ -154,6 +155,55 @@ window.initMenuBarData = function(userHashId, currentSid, onComplete, forceRefre
   }
 };
 
+// ⭐️ [추가] 20261217 : 1차 대메뉴 단색 SVG 아이콘 자동 매칭 함수 (키워드 우선, 코드 보조, 미매칭 시 기본 아이콘 반환)
+function getTopMenuSvgIcon(menu) {
+  const title = String((menu && (menu.shortName || menu.menuName)) || "");
+  const parts = String((menu && menu.menuLevel) || "").split("-");
+  const d1 = parts.length >= 2 ? parts[1] : "";
+
+  const svgWrap = (inner) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+  // 1. 개발자메뉴 (코드/터미널)
+  if (title.includes("개발자") || d1 === "001") {
+    return svgWrap(`<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>`);
+  }
+  // 2. 관리자메뉴 (톱니바퀴)
+  if (title.includes("관리자") || d1 === "005") {
+    return svgWrap(`<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>`);
+  }
+  // 3. 나의정보관리 (사용자 프로필)
+  if (title.includes("나의정보") || title.includes("내정보") || d1 === "010") {
+    return svgWrap(`<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>`);
+  }
+  // 4. 업무담당자메뉴 (서류가방)
+  if (title.includes("업무담당") || title.includes("담당자") || d1 === "020") {
+    return svgWrap(`<rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>`);
+  }
+  // 5. 결보강/시간표 (달력)
+  if (title.includes("시간표") || title.includes("결보강") || d1 === "030") {
+    return svgWrap(`<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>`);
+  }
+  // 6. 일반행정업무 (기관/행정 건물)
+  if (title.includes("일반행정") || title.includes("행정") || d1 === "040") {
+    return svgWrap(`<path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path>`);
+  }
+  // 7. 학급담임업무 (학사모)
+  if (title.includes("학급담임") || title.includes("담임") || d1 === "050") {
+    return svgWrap(`<path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>`);
+  }
+  // 8. 기타업무 (앱/그리드)
+  if (title.includes("기타") || d1 === "080") {
+    return svgWrap(`<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect>`);
+  }
+  // 9. 외부링크메뉴 (체인 링크)
+  if (title.includes("외부링크") || title.includes("링크") || d1 === "090") {
+    return svgWrap(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>`);
+  }
+  // 기본 아이콘 (신규 대메뉴 자동 대응용 폴더)
+  return svgWrap(`<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>`);
+}
+
 
 // 클라이언트 메뉴 렌더링 함수 (내부 전용)
 function renderClientMenuBar(menuList, currentSid) {
@@ -219,12 +269,17 @@ function renderClientMenuBar(menuList, currentSid) {
 
   // 메뉴정보를 판단하여 메뉴표시를 생성
   // ⭐️ [수정] depth(단계)를 전달받아 2단계 이상에서 권한이 없으면 잠금 표시(🔒) 부착 및 PC 표기를 WIN으로 통일
+  // ⭐️ [추가] 20261217 : 1단계 대메뉴에 단색 SVG 아이콘(.win-menu-label, .win-menu-ico) 자동 부착
   function getDisplayName(menu, depth) {
     let name = escapeHtml(menu.shortName || menu.menuName); 
     let linkType = parseInt(menu.linkType) || 0;
     if (linkType === 2 || linkType === 6) name += " <span style='font-size:10px; color:#888;'>(WIN)</span>";
     if (linkType === 7) name += " <span style='font-size:10px; color:#888;'>(M)</span>";
     
+    if (depth === 1) {
+      return `<span class="win-menu-label"><span class="win-menu-ico">${getTopMenuSvgIcon(menu)}</span><span>${name}</span></span>`;
+    }
+
     if (depth >= 2 && !menu.isAllowed) {
       name = "🔒 " + name;
     }
@@ -305,7 +360,8 @@ function bindMenuHoverEvents() {
       dropdown.classList.remove('align-right');
       
       const rect = item.getBoundingClientRect();
-      const dropdownWidth = 120; 
+      // ⭐️ [수정] 20261217 : 가변 너비 드롭다운의 실제 폭을 반영하여 우측 화면 넘침 판정 보정
+      const dropdownWidth = Math.max(dropdown.offsetWidth || 0, 165); 
       const windowWidth = window.innerWidth;
       
       if (rect.left + dropdownWidth > windowWidth) {
@@ -326,7 +382,8 @@ function bindMenuHoverEvents() {
           this.classList.remove('arrow-flip');
           
           const subRect = this.getBoundingClientRect();
-          const subDropdownWidth = 100; 
+          // ⭐️ [수정] 20261217 : 3차 서브 드롭다운 실제 폭을 반영하여 우측 화면 넘침 판정 보정
+          const subDropdownWidth = Math.max(subDropdown.offsetWidth || 0, 165); 
           const windowWidth = window.innerWidth;
           const isParentAlignRight = dropdown.classList.contains('align-right');
           
@@ -1354,5 +1411,4 @@ function requestInstallModal() {
     showManualGuide(); 
   }
 }
-
 
