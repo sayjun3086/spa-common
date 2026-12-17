@@ -11,7 +11,7 @@
 /* 20261212 : 공용 새창 전체화면 모드(.spa-full-mode) 스타일 추가 (PC/태블릿/모바일 대응) */
 /* 20261214 : 공용 탭 네비게이션(.std-tab-bar, .std-tab-btn) 스타일 추가 (PC/태블릿/모바일/인쇄 대응) */
 /* 20261216 : 공용 게임룰/사용법 접기·펼치기 패널(.std-guide-panel, .std-guide-title, .std-guide-btn) 스타일 추가 (PC/태블릿/모바일/인쇄 대응) */
-/* 20261217 : 윈도우형 메뉴바(.win-toolbar, .win-menu-item, .win-dropdown, .win-sub-dropdown) 밝은 회색 툴바 스타일, 2·3차 드롭다운 개선 및 1차 대메뉴 단색 SVG 아이콘(.win-menu-label, .win-menu-ico) 추가 (PC/태블릿/모바일 대응) */
+/* 20261217 : 윈도우형 메뉴바 외곽 박스 제거, info-wrapper 상단 1px 안착, 연회색 탭 버튼, 2·3차 드롭다운 및 1차 대메뉴 단색 SVG 아이콘(.win-menu-label, .win-menu-ico) 적용 (PC/태블릿/모바일 대응) */
 
 /* ------------[1. 프로그램 공통 부분 - 수정 금지]---------------------------------------------------------------------------------------------------------- */
 :root { 
@@ -32,7 +32,8 @@ body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color);
 .header-logo { font-size: 24px; font-weight: 800; color: var(--biz-blue); text-align: center; }
 
 .main-wrapper { background-color: #ffffff; width: 100%; max-width: 1100px; padding: 10px 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); box-sizing: border-box; min-height: 450px; border: 1px solid #eee; }
-.info-wrapper { background-color: #ffffff; width: 100%; max-width: 1100px; padding: 10px 30px; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); box-sizing: border-box; border: 1px solid #eee; }
+/* ⭐️ [수정] 20261217 : 상단 메뉴바 1px 안착 시 모서리 틈새 최소화를 위해 상단 라운드(4px) 조정 */
+.info-wrapper { background-color: #ffffff; width: 100%; max-width: 1100px; padding: 10px 30px; border-radius: 4px 4px 14px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); box-sizing: border-box; border: 1px solid #eee; }
 .copyright-wrapper { width: 100%; max-width: 1100px; padding: 10px 30px; text-align: center; font-size: 12px; color:#888; }
 
 .info-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 5px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
@@ -49,23 +50,22 @@ body { font-family: 'Pretendard', sans-serif; background-color: var(--bg-color);
 
 
 /* ------윈도우형 메뉴바 세팅-------------------------------------------------------------------------------------------------------------------------------- */ 
-/* ⭐️ [수정] 20261217 : 밝은 회색 윈도우 툴바 프레임 스타일 적용 및 빈 메뉴바 자동 숨김 */
+/* ⭐️ [수정] 20261217 : 외곽 박스(배경·테두리·패딩) 제거 및 info-wrapper 상단 1px 안착 정렬 */
 .win-toolbar {
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  font-size: 12.5px; gap: 3px; width: 100%; max-width: 1100px;
-  padding: 5px 6px; margin-bottom: 10px; box-sizing: border-box;
-  background-color: #f8fafc; border: 1px solid #dce3ec; border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  font-size: 12.5px; gap: 2px; width: 100%; max-width: 1100px;
+  padding: 0; margin: 0 0 1px 0; box-sizing: border-box;
+  background-color: transparent; border: none; border-radius: 0; box-shadow: none;
 }
 .win-toolbar:empty { display: none; }
 
 /* 8개 이상일 때: 8열로 고정하고 초과분은 2번째 줄로 넘김 */
 .win-toolbar:has(> :nth-child(8)) {grid-auto-flow: row; grid-template-columns: repeat(8, 1fr); }
 
-/* ⭐️ [수정] 20261217 : 1차 메뉴 아이템 밝은 회색 타일 및 호버 파란 포인트선 적용 */
+/* ⭐️ [수정] 20261217 : 1차 메뉴 연회색 탭 버튼(#f4f6f9) 및 호버 파란 포인트선 적용 */
 .win-menu-item {
-  text-align: center; background-color: #ffffff; border: 1px solid #e6ecf2;
-  position: relative; padding: 7px 6px; cursor: pointer; border-radius: 7px;
+  text-align: center; background-color: #f4f6f9; border: 1px solid #dce3ec;
+  position: relative; padding: 8px 6px; cursor: pointer; border-radius: 8px 8px 0 0;
   color: #1e293b; font-weight: 600; user-select: none;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -818,7 +818,8 @@ body.spa-full-mode .main-wrapper {
       .header-container { padding: 0 5px; } 
       .header-logo { font-size: 20px; white-space: nowrap; letter-spacing: -0.5px; }
       .main-wrapper { padding: 15px; box-shadow: none; border-radius: 10px !important; } 
-      .info-wrapper { padding: 10px 15px; box-shadow: none; border-radius: 10px !important; }   
+      /* ⭐️ [수정] 20261217 : 모바일 상단 메뉴바 1px 안착을 위해 info-wrapper 상단 라운드(4px) 조정 */
+      .info-wrapper { padding: 10px 15px; box-shadow: none; border-radius: 4px 4px 10px 10px !important; }   
       .info-bar { font-size: 11px;}
       .page-title { font-size: 16px !important; border-left-width: 4px !important; padding-left: 12px !important; }
       
@@ -840,15 +841,15 @@ body.spa-full-mode .main-wrapper {
       
       
       /* ------윈도우형 메뉴바 세팅-------------------------------------------------------------------------------------------------------------------------------- */ 
-      /* ⭐️ [수정] 20261217 : 모바일 3행 밝은 회색 툴바, 1차 아이콘 숨김 및 2·3차 드롭다운 터치/너비 최적화 */
+      /* ⭐️ [수정] 20261217 : 모바일 3행 좌우 끝선 정렬(width 100%), 1px 안착, 1차 아이콘 숨김 및 2·3차 드롭다운 최적화 */
       .win-toolbar {
         display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-        font-size: 11px; gap: 3px; width: calc(100% - 16px);
-        padding: 4px; margin: 0 8px 8px 8px; border-radius: 8px;
+        font-size: 11px; gap: 2px; width: 100%;
+        padding: 0; margin: 0 0 1px 0; border-radius: 0;
       }
       /* 3개 이상일 때: 3열로 고정하고 초과분은 2번째 줄로 넘김 */
       .win-toolbar:has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } 
-      .win-menu-item { padding: 7px 3px; border-radius: 6px; font-size: 11px; }
+      .win-menu-item { padding: 7px 3px; border-radius: 5px; font-size: 11px; }
       .win-menu-label { gap: 0; }
       .win-menu-ico { display: none; }
       .win-dropdown { min-width: 140px; max-width: 68vw; padding: 3px; border-radius: 7px; }
@@ -967,7 +968,8 @@ body.spa-full-mode .main-wrapper {
   .header-logo { font-size: 20px; white-space: nowrap; letter-spacing: -0.5px; }
 
   .main-wrapper { padding: 15px; box-shadow: none; }
-  .info-wrapper { padding: 10px 15px; box-shadow: none; }  
+  /* ⭐️ [수정] 20261217 : 태블릿 상단 메뉴바 1px 안착을 위해 info-wrapper 상단 라운드(4px) 조정 */
+  .info-wrapper { padding: 10px 15px; box-shadow: none; border-radius: 4px 4px 14px 14px; }  
   .info-bar { font-size: 12px; }
   .page-title { font-size: 16px !important; border-left-width: 4px !important; padding-left: 10px !important; }
 
@@ -988,16 +990,16 @@ body.spa-full-mode .main-wrapper {
   /* ------윈도우형 메뉴바 세팅-------------------------------------------------------------------------------------------------------------------------------- */ 
   /* ⭐️ HTML 주석 문법 오류 수정 완료 */
   /* 윈도우 탐색기 스타일 커스텀 툴바 CSS */
-  /* ⭐️ [수정] 20261217 : 태블릿 5열 밝은 회색 툴바, 1차 아이콘 크기 및 2·3차 드롭다운 최적화 */
+  /* ⭐️ [수정] 20261217 : 태블릿 5열 좌우 끝선 정렬(width 100%), 1px 안착, 1차 아이콘 크기 및 2·3차 드롭다운 최적화 */
   .win-toolbar {
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-    font-size: 12px; gap: 3px; width: calc(100% - 20px);
-    padding: 4px 5px; margin: 0 10px 8px 10px; border-radius: 9px;
+    font-size: 12px; gap: 2px; width: 100%;
+    padding: 0; margin: 0 0 1px 0; border-radius: 0;
   }
 
   /* 5개 이상일 때: 5열로 고정하고 초과분은 2번째 줄로 넘김 */
   .win-toolbar:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); }
-  .win-menu-item { padding: 7px 5px; border-radius: 6px; font-size: 12px; }
+  .win-menu-item { padding: 7px 5px; border-radius: 5px; font-size: 12px; }
   .win-menu-label { gap: 4px; }
   .win-menu-ico svg { width: 13px; height: 13px; }
   .win-dropdown { min-width: 150px; padding: 4px; }
